@@ -1,32 +1,33 @@
-//
-//  OnRoadApp.swift
-//  OnRoad
-//
-//  Created by 胡加润 on 2026/03/17.
-//
-
 import SwiftUI
 import SwiftData
 
 @main
 struct OnRoadApp: App {
-    var sharedModelContainer: ModelContainer = {
+    private let modelContainer: ModelContainer
+    private let appContainer: AppContainer
+
+    init() {
         let schema = Schema([
-            Item.self,
+            SavedTrackRecord.self,
+            AlertSubscriptionRecord.self,
+            RecentSearchRecord.self,
         ])
-        let modelConfiguration = ModelConfiguration(schema: schema, isStoredInMemoryOnly: false)
+        let configuration = ModelConfiguration(schema: schema, isStoredInMemoryOnly: false)
 
         do {
-            return try ModelContainer(for: schema, configurations: [modelConfiguration])
+            let container = try ModelContainer(for: schema, configurations: [configuration])
+            self.modelContainer = container
+            self.appContainer = AppContainer(modelContainer: container)
         } catch {
-            fatalError("Could not create ModelContainer: \(error)")
+            fatalError("Failed to create the model container: \(error)")
         }
-    }()
+    }
 
     var body: some Scene {
         WindowGroup {
-            ContentView()
+            ContentView(container: appContainer)
+                .preferredColorScheme(.dark)
         }
-        .modelContainer(sharedModelContainer)
+        .modelContainer(modelContainer)
     }
 }

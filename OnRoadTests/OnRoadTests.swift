@@ -1,17 +1,27 @@
-//
-//  OnRoadTests.swift
-//  OnRoadTests
-//
-//  Created by 胡加润 on 2026/03/17.
-//
-
+import Foundation
 import Testing
 @testable import OnRoad
 
 struct OnRoadTests {
 
-    @Test func example() async throws {
-        // Write your test here and use APIs like `#expect(...)` to check expected conditions.
+    @MainActor
+    @Test
+    func searchFiltersByTypeAndQuery() async throws {
+        let tracks = MockTrackSeedFactory.makeTracks(referenceDate: .now)
+        let service = SearchService()
+
+        let filtered = service.filter(
+            tracks: tracks,
+            using: SearchFilters(
+                query: "tokyo",
+                scope: .flight,
+                statuses: [],
+                dateFilter: .any
+            )
+        )
+
+        #expect(filtered.allSatisfy { $0.type == .flight })
+        #expect(filtered.contains(where: { $0.origin.name.lowercased().contains("tokyo") }))
     }
 
 }
